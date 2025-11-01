@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Portofolio Rafi Khairul Azzam</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: "Poppins", sans-serif;
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background: linear-gradient(135deg, #0f172a, #1e3a8a);
+      color: #f8fafc;
+      overflow-x: hidden;
+    }
+
+    /* ====== INTRO / HALAMAN AWAL ====== */
+    #intro {
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      background: radial-gradient(circle at top, #1e3a8a, #0f172a);
+      text-align: center;
+      transition: opacity 1s ease, transform 1s ease;
+      z-index: 100;
+      position: relative;
+    }
+
+    #intro.hidden {
+      opacity: 0;
+      transform: scale(1.05);
+      pointer-events: none;
+    }
+
+    #intro h1 {
+      font-size: 2.8em;
+      color: #38bdf8;
+      margin-bottom: 10px;
+    }
+
+    #intro p {
+      color: #cbd5e1;
+      font-size: 1.2em;
+      margin-bottom: 30px;
+    }
+
+    #intro button {
+      background: #38bdf8;
+      border: none;
+      color: #0f172a;
+      padding: 10px 25px;
+      border-radius: 8px;
+      font-size: 1.1em;
+      font-weight: bold;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    #intro button:hover {
+      background: #0ea5e9;
+      transform: scale(1.08);
+    }
+
+    /* ===== HALAMAN UTAMA ===== */
+    #main-content {
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(40px);
+      transition: opacity 1.2s ease, transform 1.2s ease, visibility 1s ease;
+    }
+
+    #main-content.visible {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0);
+    }
+
+    header {
+      text-align: center;
+      padding: 70px 20px 40px;
+    }
+
+    header h1 {
+      font-size: 2.3em;
+      color: #38bdf8;
+    }
+
+    header p {
+      color: #cbd5e1;
+      font-size: 1.1em;
+    }
+
+    .container {
+      width: 90%;
+      max-width: 900px;
+      margin: auto;
+      padding-bottom: 80px;
+    }
+
+    section {
+      background: rgba(255, 255, 255, 0.05);
+      margin: 40px 0;
+      padding: 25px;
+      border-radius: 16px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+      opacity: 0;
+      transform: translateY(50px);
+      transition: all 1s ease-out;
+    }
+
+    section.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    h2 {
+      color: #38bdf8;
+      margin-bottom: 15px;
+      border-bottom: 2px solid #38bdf8;
+      display: inline-block;
+      padding-bottom: 5px;
+    }
+
+    .about-content {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .profile-img {
+      width: 140px;
+      height: 140px;
+      border-radius: 50%;
+      border: 3px solid #38bdf8;
+      object-fit: cover;
+    }
+
+    .skills-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 20px;
+    }
+
+    .skill-card {
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 12px;
+      padding: 15px;
+      text-align: center;
+      transition: all 0.3s ease;
+    }
+
+    .skill-card:hover {
+      transform: scale(1.05);
+      background: rgba(255, 255, 255, 0.15);
+    }
+
+    .skill-card img {
+      width: 80px;
+      height: 80px;
+      object-fit: contain;
+      margin-bottom: 10px;
+    }
+
+    button {
+      background: #38bdf8;
+      border: none;
+      color: #0f172a;
+      padding: 8px 16px;
+      border-radius: 6px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    button:hover {
+      background: #0ea5e9;
+      transform: scale(1.05);
+    }
+
+    /* ===== MODAL GALERI ===== */
+    .modal {
+      display: none;
+      position: fixed;
+      z-index: 10;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.8);
+      overflow: auto;
+    }
+
+    .modal-content img {
+      display: block;
+      margin: 60px auto;
+      max-width: 90%;
+      border-radius: 10px;
+      box-shadow: 0 0 20px rgba(255, 255, 255, 0.2);
+    }
+
+    .close {
+      position: absolute;
+      top: 20px;
+      right: 40px;
+      font-size: 2rem;
+      color: white;
+      cursor: pointer;
+    }
+
+    /* ===== CONTACT ===== */
+    .contact {
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 10px;
+      padding: 20px;
+    }
+
+    .contact-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 10px 0;
+      background: rgba(255, 255, 255, 0.1);
+      padding: 10px;
+      border-radius: 8px;
+      transition: all 0.3s ease;
+    }
+
+    .contact-item:hover {
+      transform: scale(1.05);
+    }
+
+    .contact-item a {
+      color: #f1f5f9;
+      text-decoration: none;
+      font-weight: bold;
+    }
+
+    .contact-item a:hover {
+      color: #38bdf8;
+    }
+
+    .icon {
+      width: 28px;
+      height: 28px;
+    }
+
+    footer {
+      text-align: center;
+      padding: 20px;
+      color: #94a3b8;
+      font-size: 0.9em;
+    }
+  </style>
+</head>
+<body>
+  <!-- ===== HALAMAN AWAL ===== -->
+  <div id="intro">
+    <h1>I'M RAFI</h1>
+    <p>WELCOME TO MY WEBSITE</p>
+    <button onclick="enterSite()">About Me</button>
+  </div>
+
+  <!-- ===== HALAMAN UTAMA ===== -->
+  <div id="main-content">
+    <header>
+      <h1>Rafi Khairul Azzam</h1>
+      <p>Pelajar | Networking Engineering | Tech Enthusiast</p>
+    </header>
+
+    <div class="container">
+      <section id="about">
+        <h2>Tentang Saya</h2>
+        <div class="about-content">
+          <img src="images/foto-profil.jpg" class="profile-img" alt="Foto Profil Rafi" />
+          <div>
+            <h3>Halo! Saya Rafi 👋</h3>
+            <p>
+              Saya pelajar dari SMKN 1 Cibinong yang memiliki minat besar dalam dunia teknologi,
+              terutama di bidang networking seperti Mikrotik dan Cisco Packet Tracer.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h2>Kemampuan</h2>
+        <div class="skills-grid">
+          <div class="skill-card">
+            <h3>🌐 Mikrotik</h3>
+            <p>Konfigurasi dan manajemen jaringan</p>
+          </div>
+          <div class="skill-card">
+            <h3>💻 Cisco Packet Tracer</h3>
+            <p>Desain topologi dan simulasi</p>
+          </div>
+          <div class="skill-card">
+            <h3>🔢 Matematika</h3>
+            <p>Problem solving dan logika</p>
+          </div>
+          <div class="skill-card">
+            <h3>🇯🇵 Bahasa Jepang</h3>
+            <p>Kemampuan bahasa tambahan</p>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h2>Riwayat Pendidikan</h2>
+        <div class="skills-grid">
+          <div class="skill-card">
+            <h3>SDIT ZAID BIN TSABIT BOGOR</h3>
+            <button onclick="openGallery('sdit')">LULUS</button>
+          </div>
+          <div class="skill-card">
+            <h3>SMPIT ZAID BIN TSABIT BOGOR</h3>
+            <button onclick="openGallery('smpit')">LULUS</button>
+          </div>
+          <div class="skill-card">
+            <h3>SMKN 1 CIBINONG</h3>
+            <button onclick="openGallery('smkn')">NOW</button>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h2>Pengalaman Organisasi</h2>
+        <div class="skills-grid">
+          <div class="skill-card">
+            <img src="images/logo.jpg" alt="Logo NEVTIK" />
+            <h4>NEVTIK</h4>
+            <p>Status: <strong>Aktif</strong></p>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h2>Prestasi</h2>
+        <div class="skills-grid">
+          <div class="skill-card">
+            <img src="images/sertifikat-karate.jpg" alt="Sertifikat Karate" style="width: 100%; border-radius: 8px; margin-bottom: 12px;">
+            <h3>🥋 Juara II Karate</h3>
+            <p>Bogor Karate Open V 2018</p>
+            <p style="font-size: 12px; color: var(--text-light);">Tingkat Provinsi</p>
+          </div>
+          <div class="skill-card">
+            <img src="images/sertifikat-mtq.jpg" alt="Sertifikat MTQ" style="width: 100%; border-radius: 8px; margin-bottom: 12px;">
+            <h3>🏆 Juara II MTQ</h3>
+            <p>Perlombaan MTQ 1447H / 2025</p>
+            <p style="font-size: 12px; color: var(--text-light);">Tingkat Sekolah</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="contact">
+        <h2>Contact Person</h2>
+        <div class="contact-item">
+          <img src="https://cdn-icons-png.flaticon.com/512/2111/2111463.png" class="icon" alt="Instagram" />
+          <a href="https://www.instagram.com/rfii4zm" target="_blank">@rfii4zm</a>
+        </div>
+        <div class="contact-item">
+          <img src="https://cdn-icons-png.flaticon.com/512/3046/3046120.png" class="icon" alt="TikTok" />
+          <a href="https://www.tiktok.com/@rafidisini266" target="_blank">@rafidisini266</a>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- ===== MODAL GALERI ===== -->
+  <div id="galleryModal" class="modal">
+    <span class="close" onclick="closeGallery()">&times;</span>
+    <div id="galleryContent" class="modal-content"></div>
+  </div>
+
+  <footer>
+    <p>© 2025 Rafi Khairul Azzam — All Rights Reserved</p>
+  </footer>
+
+  <script>
+    // ===== TRANSISI INTRO KE HALAMAN UTAMA + AUTO SCROLL =====
+    function enterSite() {
+      const intro = document.getElementById("intro");
+      const main = document.getElementById("main-content");
+
+      intro.classList.add("hidden");
+      setTimeout(() => {
+        intro.style.display = "none";
+        main.classList.add("visible");
+        revealOnScroll();
+        // Scroll otomatis ke bagian "Tentang Saya"
+        setTimeout(() => {
+          document.querySelector("#about").scrollIntoView({ behavior: "smooth" });
+        }, 400);
+      }, 800);
+    }
+
+    // ===== GALERI =====
+    const galleryImages = {
+      sdit: ['images/foto1.jpg'],
+      smpit: ['images/foto2.jpg'],
+      smkn: ['images/foto3.jpg']
+    };
+
+    function openGallery(school) {
+      const modal = document.getElementById("galleryModal");
+      const content = document.getElementById("galleryContent");
+      content.innerHTML = "";
+      galleryImages[school].forEach(src => {
+        const img = document.createElement("img");
+        img.src = src;
+        content.appendChild(img);
+      });
+      modal.style.display = "block";
+    }
+
+    function closeGallery() {
+      document.getElementById("galleryModal").style.display = "none";
+    }
+
+    window.onclick = function (event) {
+      const modal = document.getElementById("galleryModal");
+      if (event.target == modal) modal.style.display = "none";
+    };
+
+    // ===== ANIMASI SCROLL =====
+    window.addEventListener("scroll", revealOnScroll);
+    function revealOnScroll() {
+      const sections = document.querySelectorAll("section");
+      const windowHeight = window.innerHeight;
+      sections.forEach(section => {
+        const top = section.getBoundingClientRect().top;
+        if (top < windowHeight - 100) section.classList.add("show");
+      });
+    }
+  </script>
+</body>
+</html>

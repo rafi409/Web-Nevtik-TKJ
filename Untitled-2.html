@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Nevtik TKJ Learning - Absensi QR (Realtime)</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;700&display=swap" rel="stylesheet">
+
+<style>
+  :root { --dark-red: #8B0000; --white:#fff; --muted:#faf5f5 }
+  *{box-sizing:border-box;font-family:'Quicksand',sans-serif}
+  body { margin:0; min-height:100vh; background: linear-gradient(180deg,var(--dark-red),#fff2f2 60%); color:#222; display:flex; justify-content:center; padding:20px;}
+  .wrap{width:100%;max-width:980px}
+  header{display:flex;gap:12px;align-items:center;margin-bottom:12px}
+  .logo{width:56px;height:56px;border-radius:10px;background:linear-gradient(135deg,#640000,var(--dark-red));display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800}
+  .brand h1{margin:0;color:var(--dark-red)}
+  .card{background:var(--white);padding:18px;border-radius:12px;box-shadow:0 12px 30px rgba(0,0,0,0.1)}
+  .grid{display:grid;grid-template-columns:1fr 420px;gap:16px}
+  @media(max-width:920px){.grid{grid-template-columns:1fr}}
+  .panel{background:var(--muted);padding:12px;border-radius:10px}
+  h2{margin:0 0 8px 0;color:var(--dark-red)}
+  input,select,button,textarea{width:100%;padding:10px;border-radius:10px;border:2px solid var(--dark-red);margin-top:10px;font-size:15px}
+  button.primary{background:linear-gradient(180deg,var(--dark-red),#640000);color:#fff;border:none;cursor:pointer;border-radius:20px;padding:10px 14px;font-weight:700}
+  button.ghost{background:transparent;border:2px solid var(--dark-red);color:var(--dark-red);border-radius:12px}
+  .admin-box{padding:12px;border-radius:10px;background:#fff}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th,td{padding:8px;border-bottom:1px solid #eee;text-align:left}
+  th{background:linear-gradient(90deg,var(--dark-red),#640000);color:#fff}
+  .tag{background:#fff1f1;color:var(--dark-red);padding:6px 10px;border-radius:999px;font-weight:700}
+  .hidden{display:none}
+  .controls{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;align-items:center}
+  .qrcode-box{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+  .small{width:auto;padding:8px 10px;border-radius:8px}
+  .trash{background:#111;color:#fff;padding:6px;border-radius:8px;border:none;cursor:pointer}
+  footer{margin-top:12px;color:#666;text-align:center;font-size:13px}
+  .note{font-size:13px;color:#444;margin-top:8px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo">NT</div>
+    <div class="brand">
+      <h1>Nevtik TKJ Learning</h1>
+      <div class="note">Absensi QR • Realtime (Firebase Realtime Database)</div>
+    </div>
+  </header>
+
+  <div class="card">
+    <div class="grid">
+      <!-- LEFT: menus / form -->
+      <div>
+        <div id="menuPanel" class="panel">
+          <h2>Selamat datang</h2>
+          <p class="note">Admin generate sesi -> QR muncul. Peserta scan QR untuk absen.</p>
+          <button class="primary" onclick="goScan()">Scan / Buka Link Absen (Peserta)</button>
+          <button class="ghost" style="margin-top:10px" onclick="showAdminLogin()">Masuk Sebagai Admin</button>
+        </div>
+
+        <!-- Peserta absen -->
+        <div id="absenPanel" class="panel hidden">
+          <h2>Absensi - Sesi: <span id="currentSessionLabel">-</span></h2>
+          <p class="note">Isilah nama dan pilih kelas, lalu tap absen.</p>
+          <input id="nameInput" placeholder="Nama lengkap"/>
+          <select id="classInput">
+            <option value="" disabled selected>Pilih Kelas</option>
+            <option>X TKJ 1</option>
+            <option>X TKJ 2</option>
+            <option>XI TKJ 1</option>
+            <option>XI TKJ 2</option>
+          </select>
+          <button class="primary" onclick="submitPresence()">Kirim Absensi</button>
+          <button class="ghost" onclick="backMenu()">Kembali</button>
+          <div id="absenNotice" class="note"></div>
+        </div>
+
+        <!-- THANKS -->
+        <div id="thanksPanel" class="panel hidden">
+          <h2>Terima kasih!</h2>
+          <p class="note">Absensimu sudah terekam.</p>
+          <button class="primary" onclick="backMenu()">Kembali</button>
+        </div>
+
+        <!-- Admin login -->
+        <div id="adminLoginPanel" class="panel hidden">
+          <h2>Login Admin</h2>
+          <input id="adminUser" placeholder="Username"/>
+          <input id="adminPass" type="password" placeholder="Password"/>
+          <button class="primary" onclick="adminLogin()">Masuk</button>
+          <button class="ghost" onclick="backMenu()">Batal</button>
+        </div>
+
+        <!-- Admin create session -->
+        <div id="sessionPanel" class="panel hidden">
+          <h2>Generate Sesi Absen</h2>
+          <p class="note">Buat sesi baru — akan muncul QR. Peserta scan QR lalu mengisi form.</p>
+          <input id="sessionName" placeholder="Nama sesi (mis. Pertemuan 1)"/>
+          <button class="primary" onclick="createSession()">Buat Sesi + Tampilkan QR</button>
+          <button class="ghost" onclick="logoutAdmin()">Logout</button>
+
+          <div id="qrcodeArea" style="margin-top:12px" class="hidden">
+            <div class="qrcode-box">
+              <div id="qrcode" style="background:#fff;padding:8px;border-radius:8px"></div>
+              <div>
+                <div class="note">Link absen (bisa dibagikan):</div>
+                <textarea id="sessionLink" rows="3" style="width:260px"></textarea>
+                <div style="margin-top:8px">
+                  <button class="ghost small" onclick="copyLink()">Salin Link</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- RIGHT: admin dashboard -->
+      <div class="admin-box">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+          <div><strong>Dashboard Admin (Realtime)</strong><br><small style="color:#666">Hanya tampil setelah login</small></div>
+          <div>
+            <select id="sessionSelect" class="small" onchange="selectSessionChange()">
+              <option value="">-- Pilih sesi --</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="adminControls" class="controls hidden">
+          <input id="searchName" placeholder="Cari nama..." class="small" oninput="renderTable()" />
+          <button class="small" onclick="exportCSV()">Export CSV</button>
+          <button class="small" onclick="deleteAllConfirm()">Hapus Semua (Sesi)</button>
+          <button class="small" onclick="refreshList()">Refresh</button>
+        </div>
+
+        <div style="max-height:420px;overflow:auto">
+          <table id="tbl" style="width:100%">
+            <thead id="tblHead"></thead>
+            <tbody id="tblBody"></tbody>
+          </table>
+          <div id="noData" style="padding:14px;color:#666;text-align:center">Tidak ada data untuk sesi ini.</div>
+        </div>
+      </div>
+    </div>
+
+    <footer style="margin-top:12px">Powered by Nevtik • <span id="lastSync">Local Mode</span></footer>
+  </div>
+</div>
+
+<!-- Libraries -->
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+<script>
+// ===== Konfigurasi =====
+const firebaseConfig = null;
+const ADMIN_USERNAME = "admin";
+const ADMIN_PASSWORD = "nevtikteach123";
+
+// ===== Variabel global =====
+let firebaseActive = false;
+let dbRef = null;
+let sessionsRef = null;
+let currentSessionId = null;
+let currentSessionName = null;
+let adminLogged = false;
+
+// ===== Util =====
+function $(id){ return document.getElementById(id); }
+function show(el){ el.classList.remove('hidden'); }
+function hide(el){ el.classList.add('hidden'); }
+
+// ===== Inisialisasi Firebase =====
+if(firebaseConfig && firebaseConfig.apiKey){
+  try{
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.database();
+    dbRef = db.ref('absensi');
+    sessionsRef = db.ref('sessions');
+    firebaseActive = true;
+    $('lastSync').innerText = 'Terhubung ke Firebase';
+    sessionsRef.on('value', snap=>{
+      const val = snap.val()||{};
+      populateSessions(val);
+    });
+  }catch(e){
+    firebaseActive = false;
+    $('lastSync').innerText = 'Local Mode';
+  }
+}else{
+  firebaseActive = false;
+  $('lastSync').innerText = 'Local Mode (firebaseConfig belum diisi)';
+}
+
+// ===== Fungsi navigasi =====
+function backMenu(){
+  hide($('absenPanel'));
+  hide($('thanksPanel'));
+  hide($('adminLoginPanel'));
+  hide($('sessionPanel'));
+  show($('menuPanel'));
+  hide($('adminControls'));
+}
+
+// ===== Fungsi logout admin (fix) =====
+function logoutAdmin() {
+  if (confirm('Keluar dari mode admin?')) {
+    adminLogged = false;
+    hide($('sessionPanel'));
+    hide($('adminLoginPanel'));
+    hide($('qrcodeArea'));
+    hide($('adminControls'));
+    $('adminUser').value = '';
+    $('adminPass').value = '';
+    show($('menuPanel'));
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    alert('Berhasil logout dari mode admin.');
+  }
+}
+
+// (fungsi-fungsi lainnya tetap sama: goScan, openAbsensiForSession, adminLogin, createSession, renderTable, dll)
+</script>
+</body>
+</html>
